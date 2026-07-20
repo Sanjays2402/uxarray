@@ -32,9 +32,23 @@ python -m pip install \
     --no-deps \
     --pre \
     --upgrade \
-    scikit-learn \
     scipy \
     xarray
+
+# scikit-learn nightly install is best-effort, as wheels fail often there. See also:
+#    https://github.com/scikit-learn/scikit-learn/issues/32393
+#    https://github.com/scikit-learn/scikit-learn/issues/34529
+# On failure to install nightly wheel, fall back to latest PyPI release.
+if ! python -m pip install \
+    -i https://pypi.anaconda.org/scientific-python-nightly-wheels/simple \
+    --no-deps \
+    --pre \
+    --upgrade \
+    scikit-learn; \
+then
+    echo "::warning::scikit-learn nightly wheel unavailable, falling back to latest PyPI release"
+    python -m pip install --no-deps --upgrade scikit-learn
+fi
 
 # install all remaining packages with --no-deps to avoid dependency conflicts
 # (dask/distributed versions may drift, geopandas uses stable release for pandas nightly compatibility)
